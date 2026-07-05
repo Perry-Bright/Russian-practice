@@ -59,6 +59,7 @@ export default function Home() {
               <table className="w-full text-left border-collapse">
                 <thead className="bg-slate-50 dark:bg-slate-800/50">
                   <tr>
+                    <th className="px-6 py-3 text-[11px] font-bold text-slate-400 uppercase">Тест</th>
                     <th className="px-6 py-3 text-[11px] font-bold text-slate-400 uppercase">Дата</th>
                     <th className="px-6 py-3 text-[11px] font-bold text-slate-400 uppercase">Вопросы</th>
                     <th className="px-6 py-3 text-[11px] font-bold text-slate-400 uppercase">Счет</th>
@@ -68,6 +69,7 @@ export default function Home() {
                 <tbody className="text-sm text-slate-600 dark:text-slate-300 divide-y divide-slate-100 dark:divide-slate-800">
                   {history.slice(0, 5).map((result) => (
                     <tr key={result.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                      <td className="px-6 py-4 font-medium text-slate-900 dark:text-slate-100">{result.testTitle || 'Смешанный'}</td>
                       <td className="px-6 py-4">
                         <div className="font-medium text-slate-900 dark:text-slate-100">
                           {format(new Date(result.date), 'MMM d, yyyy')}

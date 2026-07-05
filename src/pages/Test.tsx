@@ -8,17 +8,25 @@ import { motion, AnimatePresence } from 'motion/react';
 export default function Test() {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { questions, history, saveResult } = useAppContext();
+  const { questions, history, saveResult, testCategories } = useAppContext();
 
   // Validate state
   useEffect(() => {
     if (!state) navigate('/');
   }, [state, navigate]);
 
-  const { questionCount, duration, isWrongMode } = state || { questionCount: 25, duration: 1800, isWrongMode: false };
+  const { questionCount, duration, isWrongMode, testId } = state || { questionCount: 25, duration: 1800, isWrongMode: false, testId: '' };
 
   const testQuestions = useMemo(() => {
     let pool = [...questions];
+
+    if (testId) {
+      const category = testCategories.find(c => c.id === testId);
+      if (category) {
+        pool = [...category.questions];
+      }
+    }
+
     if (isWrongMode) {
       const wrongIds = new Set<number>();
       history.forEach(result => {
@@ -36,7 +44,7 @@ export default function Test() {
     }
     
     return pool.slice(0, questionCount === 0 ? pool.length : questionCount);
-  }, [questions, history, isWrongMode, questionCount]);
+  }, [questions, testCategories, history, isWrongMode, questionCount, testId]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -73,6 +81,8 @@ export default function Test() {
 
     const result = {
       id: crypto.randomUUID(),
+      testId,
+      testTitle: testId ? testCategories.find(c => c.id === testId)?.title : 'Все вопросы',
       date: new Date().toISOString(),
       duration,
       timeSpent: duration === 0 ? 0 : duration - timeLeft,

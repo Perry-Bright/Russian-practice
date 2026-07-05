@@ -1,11 +1,12 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { TestResult, Question } from './types';
-import questionsData from './data/questions.json';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { TestResult, Question, TestCategory } from './types';
+import testCategoriesData from './data/tests.json';
 
 interface AppState {
   history: TestResult[];
   saveResult: (result: TestResult) => void;
   questions: Question[];
+  testCategories: TestCategory[];
 }
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -26,8 +27,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('testHistory', JSON.stringify(newHistory));
   };
 
+  const testCategories = testCategoriesData as TestCategory[];
+  
+  const allQuestions = useMemo(() => {
+    return testCategories.flatMap(category => category.questions);
+  }, [testCategories]);
+
   return (
-    <AppContext.Provider value={{ history, saveResult, questions: questionsData as Question[] }}>
+    <AppContext.Provider value={{ history, saveResult, questions: allQuestions, testCategories }}>
       {children}
     </AppContext.Provider>
   );

@@ -5,8 +5,17 @@ export interface Question {
   correctAnswer: number;
 }
 
+export interface TestCategory {
+  id: string;
+  title: string;
+  level: string;
+  questions: Question[];
+}
+
 export interface TestResult {
   id: string;
+  testId?: string; // Optional for backward compatibility with old results
+  testTitle?: string;
   date: string; // ISO string
   duration: number; // in seconds, 0 if no limit
   timeSpent: number; // in seconds

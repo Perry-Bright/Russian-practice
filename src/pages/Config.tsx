@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context';
 import { Play } from 'lucide-react';
@@ -7,10 +7,23 @@ export default function Config() {
   const [searchParams] = useSearchParams();
   const isWrongMode = searchParams.get('mode') === 'wrong';
   const navigate = useNavigate();
-  const { history, questions } = useAppContext();
+  const { history, questions, testCategories } = useAppContext();
 
   const [questionCount, setQuestionCount] = useState<number>(25);
   const [duration, setDuration] = useState<number>(30 * 60); // seconds
+  const [selectedTestId, setSelectedTestId] = useState<string>('');
+
+  const selectedTestMaxQuestions = selectedTestId 
+    ? testCategories.find(c => c.id === selectedTestId)?.questions.length || 0
+    : 0;
+
+  useEffect(() => {
+    if (selectedTestId !== '') {
+      setQuestionCount(0);
+    } else if (questionCount === 0) {
+      setQuestionCount(25);
+    }
+  }, [selectedTestId]);
 
   const wrongQuestionIds = new Set<number>();
   history.forEach(result => {
@@ -24,7 +37,8 @@ export default function Config() {
       state: {
         questionCount: questionCount === 0 ? questions.length : questionCount,
         duration,
-        isWrongMode
+        isWrongMode,
+        testId: selectedTestId
       }
     });
   };
@@ -44,7 +58,47 @@ export default function Config() {
         <div className="space-y-8">
           {!isWrongMode && (
             <div>
-              <label className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-3 block">Количество вопросов</label>
+              <label className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-3 block">Выбор теста</label>
+              <div className="flex flex-col gap-2">
+                <label className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <input 
+                    type="radio" 
+                    name="testCategory" 
+                    value="" 
+                    checked={selectedTestId === ''} 
+                    onChange={() => setSelectedTestId('')} 
+                    className="text-blue-600 focus:ring-blue-500 w-4 h-4"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100">Все тесты (Случайные вопросы)</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Микс из всех доступных вопросов ({questions.length} вопросов)</span>
+                  </div>
+                </label>
+                {testCategories.map(test => (
+                  <label key={test.id} className="flex items-center gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                    <input 
+                      type="radio" 
+                      name="testCategory" 
+                      value={test.id} 
+                      checked={selectedTestId === test.id} 
+                      onChange={() => setSelectedTestId(test.id)} 
+                      className="text-blue-600 focus:ring-blue-500 w-4 h-4"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{test.title}</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{test.level} ({test.questions.length} вопросов)</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!isWrongMode && (
+            <div className={selectedTestId !== '' ? 'opacity-50 pointer-events-none' : ''}>
+              <label className="text-sm font-medium text-slate-600 dark:text-slate-300 mb-3 block">
+                Количество вопросов {selectedTestId !== '' && <span className="text-xs text-blue-500 ml-2">(Все вопросы для выбранного теста)</span>}
+              </label>
               <div className="flex flex-wrap gap-3">
                 {[25, 50, 100, 0].map(count => (
                   <button
