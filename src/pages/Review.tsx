@@ -56,7 +56,7 @@ export default function Review() {
   );
 }
 
-function ReviewItem({ question, answer, index }: { question: any, answer: any, index: number }) {
+function ReviewItem({ question, answer, index }: { question: any, answer: any, index: number, key?: any }) {
   const [explanation, setExplanation] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(!answer.isCorrect);
@@ -66,7 +66,7 @@ function ReviewItem({ question, answer, index }: { question: any, answer: any, i
 
     setLoading(true);
     try {
-      let apiKey = import.meta.env.VITE_GEMINI_API_KEY || localStorage.getItem('GEMINI_API_KEY');
+      let apiKey = localStorage.getItem('GEMINI_API_KEY');
       if (!apiKey || apiKey === "AIzaSyA3hJH_dv5O8CjtvvDUQQv8xLHHFcHvZjU") { // exclude the old leaked key
         apiKey = window.prompt("Пожалуйста, введите ваш новый Gemini API ключ. Он будет сохранен в вашем браузере (localStorage) для будущих сессий:");
         if (apiKey) {

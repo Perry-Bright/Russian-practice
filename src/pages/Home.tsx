@@ -147,7 +147,7 @@ export default function Home() {
   );
 }
 
-function StatCard({ title, value, icon }: { title: string, value: string | number, icon: React.ReactNode }) {
+function StatCard({ title, value, icon }: { title: string, value: string | number, icon: import('react').ReactNode }) {
   return (
     <div className="bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-sm flex items-start gap-4 transition-colors">
       <div className="p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl">
