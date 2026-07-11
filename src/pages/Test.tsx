@@ -28,7 +28,7 @@ export default function Test() {
     }
 
     if (isWrongMode) {
-      const wrongIds = new Set<number>();
+      const wrongIds = new Set<string | number>();
       history.forEach(result => {
         result.answers.forEach(a => {
           if (!a.isCorrect) wrongIds.add(a.questionId);
@@ -47,7 +47,7 @@ export default function Test() {
   }, [questions, testCategories, history, isWrongMode, questionCount, testId]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number>>({});
   const [timeLeft, setTimeLeft] = useState<number>(duration);
 
   useEffect(() => {
@@ -70,7 +70,12 @@ export default function Test() {
     let correct = 0;
     const testResultAnswers = testQuestions.map(q => {
       const selected = answers[q.id] ?? null;
-      const isCorrect = selected === q.correctAnswer;
+      let isCorrect = false;
+      if (q.correctAnswers) {
+        isCorrect = selected !== null && q.correctAnswers.includes(selected);
+      } else {
+        isCorrect = selected === q.correctAnswer;
+      }
       if (isCorrect) correct++;
       return {
         questionId: q.id,

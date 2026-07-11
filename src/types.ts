@@ -1,8 +1,9 @@
 export interface Question {
-  id: number;
+  id: number | string;
   text: string;
   options: string[];
   correctAnswer: number;
+  correctAnswers?: number[];
 }
 
 export interface TestCategory {
@@ -24,7 +25,7 @@ export interface TestResult {
   incorrectAnswers: number;
   score: number;
   answers: {
-    questionId: number;
+    questionId: number | string;
     selectedAnswerIndex: number | null;
     isCorrect: boolean;
   }[];

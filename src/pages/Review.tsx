@@ -128,7 +128,15 @@ The explanation must be based ONLY on the official correct answer. Keep it under
             {!answer.isCorrect && (
               <div>
                 <div className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Верный ответ</div>
-                <div className="text-sm sm:text-base font-medium text-green-600 dark:text-green-400">{question.options[question.correctAnswer]}</div>
+                {question.correctAnswers ? (
+                  <div className="text-sm sm:text-base font-medium text-green-600 dark:text-green-400">
+                    {question.correctAnswers.map(idx => question.options[idx]).join(' ИЛИ ')}
+                  </div>
+                ) : (
+                  <div className="text-sm sm:text-base font-medium text-green-600 dark:text-green-400">
+                    {question.options[question.correctAnswer]}
+                  </div>
+                )}
               </div>
             )}
           </div>

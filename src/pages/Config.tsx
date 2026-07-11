@@ -25,7 +25,7 @@ export default function Config() {
     }
   }, [selectedTestId]);
 
-  const wrongQuestionIds = new Set<number>();
+  const wrongQuestionIds = new Set<string | number>();
   history.forEach(result => {
     result.answers.forEach(a => {
       if (!a.isCorrect) wrongQuestionIds.add(a.questionId);
